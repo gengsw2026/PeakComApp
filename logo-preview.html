@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>PeakCom Logo</title>
+  <style>
+    body {
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .container {
+      text-align: center;
+    }
+    .logo-container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    svg {
+      width: 400px;
+      height: 400px;
+    }
+    .sizes {
+      margin-top: 30px;
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .size-item {
+      text-align: center;
+    }
+    .size-item svg {
+      width: 60px;
+      height: 60px;
+    }
+    .size-item.small svg {
+      width: 40px;
+      height: 40px;
+    }
+    .size-item.large svg {
+      width: 120px;
+      height: 120px;
+    }
+    .label {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo-container">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+        <!-- 白色背景 -->
+        <rect width="1024" height="1024" rx="180" fill="#ffffff"/>
+        
+        <!-- 蓝色六边形 -->
+        <polygon points="512,180 844,345 844,679 512,844 180,679 180,345" fill="#3b82f6"/>
+        
+        <!-- 白色内边框 -->
+        <polygon points="512,220 804,365 804,659 512,804 220,659 220,365" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="8"/>
+        
+        <!-- 大 P 在中心 -->
+        <text x="512" y="560" 
+              font-family="-apple-system, BlinkMacSystemFont, sans-serif" 
+              font-size="400" 
+              font-weight="700" 
+              fill="#ffffff" 
+              text-anchor="middle">P</text>
+        
+        <!-- 小 eakCom 在 P 右下方 -->
+        <text x="680" y="620" 
+              font-family="-apple-system, BlinkMacSystemFont, sans-serif" 
+              font-size="50" 
+              font-weight="500" 
+              fill="#ffffff" 
+              text-anchor="start">eakCom</text>
+      </svg>
+      
+      <div class="sizes">
+        <div class="size-item small">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+            <rect width="1024" height="1024" rx="180" fill="#ffffff"/>
+            <polygon points="512,180 844,345 844,679 512,844 180,679 180,345" fill="#3b82f6"/>
+            <polygon points="512,220 804,365 804,659 512,804 220,659 220,365" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="8"/>
+            <text x="512" y="560" font-family="-apple-system, sans-serif" font-size="400" font-weight="700" fill="#ffffff" text-anchor="middle">P</text>
+            <text x="680" y="620" font-family="-apple-system, sans-serif" font-size="50" font-weight="500" fill="#ffffff" text-anchor="start">eakCom</text>
+          </svg>
+          <div class="label">40x40</div>
+        </div>
+        <div class="size-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+            <rect width="1024" height="1024" rx="180" fill="#ffffff"/>
+            <polygon points="512,180 844,345 844,679 512,844 180,679 180,345" fill="#3b82f6"/>
+            <polygon points="512,220 804,365 804,659 512,804 220,659 220,365" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="8"/>
+            <text x="512" y="560" font-family="-apple-system, sans-serif" font-size="400" font-weight="700" fill="#ffffff" text-anchor="middle">P</text>
+            <text x="680" y="620" font-family="-apple-system, sans-serif" font-size="50" font-weight="500" fill="#ffffff" text-anchor="start">eakCom</text>
+          </svg>
+          <div class="label">60x60</div>
+        </div>
+        <div class="size-item large">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+            <rect width="1024" height="1024" rx="180" fill="#ffffff"/>
+            <polygon points="512,180 844,345 844,679 512,844 180,679 180,345" fill="#3b82f6"/>
+            <polygon points="512,220 804,365 804,659 512,804 220,659 220,365" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="8"/>
+            <text x="512" y="560" font-family="-apple-system, sans-serif" font-size="400" font-weight="700" fill="#ffffff" text-anchor="middle">P</text>
+            <text x="680" y="620" font-family="-apple-system, sans-serif" font-size="50" font-weight="500" fill="#ffffff" text-anchor="start">eakCom</text>
+          </svg>
+          <div class="label">120x120</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 白色背景 -->
+  <rect width="1024" height="1024" rx="180" fill="#ffffff"/>
+  
+  <!-- 蓝色六边形 -->
+  <polygon points="512,180 844,345 844,679 512,844 180,679 180,345" fill="#3b82f6"/>
+  
+  <!-- 白色内边框 -->
+  <polygon points="512,220 804,365 804,659 512,804 220,659 220,365" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="8"/>
+  
+  <!-- 大 P 在中心 -->
+  <text x="512" y="560" 
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" 
+        font-size="400" 
+        font-weight="700" 
+        fill="#ffffff" 
+        text-anchor="middle">P</text>
+  
+  <!-- 小 eakCom 在 P 右下方 -->
+  <text x="680" y="620" 
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" 
+        font-size="50" 
+        font-weight="500" 
+        fill="#ffffff" 
+        text-anchor="start">eakCom</text>
+</svg>
