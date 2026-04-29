@@ -15,6 +15,7 @@ import {
   Alert,
   Animated,
 } from 'react-native';
+import BleManager from './src/bluetooth/BleManager';
 
 interface Channel {
   id: number;
@@ -62,6 +63,7 @@ export default function App() {
   const [chatFixedFreq, setChatFixedFreq] = useState('433.500');
   const [chatRandomFreq, setChatRandomFreq] = useState('');
   const [customDistance, setCustomDistance] = useState('');
+  const [bleError, setBleError] = useState<string | null>(null);
   
   const [isScanning, setIsScanning] = useState(false);
   const [showDeviceList, setShowDeviceList] = useState(true);
@@ -77,6 +79,7 @@ export default function App() {
   const rippleAnimationsRef = useRef<Animated.CompositeAnimation[] | null>(null);
   const alertTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scanIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const scanTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => startScan(), 500);
@@ -84,10 +87,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const intervalId = scanIntervalRef.current;
+    const alertId = alertTimeoutRef.current;
+    const scanId = scanTimeoutRef.current;
+    const anims = rippleAnimationsRef.current;
     return () => {
-      if (scanIntervalRef.current) clearInterval(scanIntervalRef.current);
-      if (alertTimeoutRef.current) clearTimeout(alertTimeoutRef.current);
-      rippleAnimationsRef.current?.forEach(a => a.stop());
+      if (intervalId) clearInterval(intervalId);
+      if (alertId) clearTimeout(alertId);
+      if (scanId) clearTimeout(scanId);
+      anims?.forEach(a => a.stop());
+      BleManager.destroy();
     };
   }, []);
 
@@ -117,38 +126,51 @@ export default function App() {
     };
   }, [flashingDeviceId, pulseAnims]);
 
-  const startScan = () => {
+  const startScan = async () => {
     setShowDeviceList(true);
     setShowMainApp(false);
     setIsScanning(true);
     setFoundDevices([]);
+    setBleError(null);
 
-    if (scanIntervalRef.current) {
-      clearInterval(scanIntervalRef.current);
-      scanIntervalRef.current = null;
+    BleManager.stopScan();
+    if (scanTimeoutRef.current) {
+      clearTimeout(scanTimeoutRef.current);
+      scanTimeoutRef.current = null;
     }
 
-    let scanCount = 0;
-    const interval = setInterval(() => {
-      scanCount++;
-      if (scanCount % 10 === 3) {
-        const newDevice = {
-          id: `device-${Date.now()}`,
-          name: `PeakCom-${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${Math.floor(Math.random() * 100)}`,
-          rssi: -40 - Math.floor(Math.random() * 60)
-        };
+    const permitted = await BleManager.requestPermissions();
+    if (!permitted) {
+      setBleError('需要蓝牙权限才能搜索设备');
+      setIsScanning(false);
+      return;
+    }
+
+    const state = await BleManager.state();
+    if (state !== 'PoweredOn') {
+      setBleError('请开启蓝牙');
+      setIsScanning(false);
+      return;
+    }
+
+    BleManager.startScan(
+      (device) => {
         setFoundDevices(prev => {
-          if (prev.find(d => d.name === newDevice.name)) return prev;
-          return [...prev, newDevice].slice(0, 10);
+          if (prev.find(d => d.id === device.id)) return prev;
+          return [...prev, device].slice(0, 10);
         });
-      }
-      if (scanCount >= 240) {
-        clearInterval(interval);
-        scanIntervalRef.current = null;
+      },
+      (error) => {
+        setBleError(error.message);
         setIsScanning(false);
       }
-    }, 500);
-    scanIntervalRef.current = interval;
+    );
+
+    scanTimeoutRef.current = setTimeout(() => {
+      BleManager.stopScan();
+      setIsScanning(false);
+      scanTimeoutRef.current = null;
+    }, 180000);
   };
 
   const restartScan = () => startScan();
@@ -157,14 +179,24 @@ export default function App() {
   const [connectedDeviceId, setConnectedDeviceId] = useState<string | null>(null);
   const [connectedDeviceName, setConnectedDeviceName] = useState<string>('');
 
-  const connectToDevice = (deviceId: string, deviceName: string) => {
+  const connectToDevice = async (deviceId: string, deviceName: string) => {
     setConnectingDeviceId(deviceId);
-    setTimeout(() => {
+    try {
+      await BleManager.connect(deviceId);
       setIsConnected(true);
       setConnectedDeviceId(deviceId);
       setConnectedDeviceName(deviceName);
+      BleManager.stopScan();
+      if (scanTimeoutRef.current) {
+        clearTimeout(scanTimeoutRef.current);
+        scanTimeoutRef.current = null;
+      }
+      setIsScanning(false);
+    } catch (error) {
+      Alert.alert('连接失败', error instanceof Error ? error.message : '未知错误');
+    } finally {
       setConnectingDeviceId(null);
-    }, 1500);
+    }
   };
 
   const enterDeviceSettings = (deviceId: string) => {
@@ -174,11 +206,37 @@ export default function App() {
     }
   };
 
-  const disconnectDevice = () => {
+  const disconnectDevice = async () => {
+    await BleManager.disconnect();
     setIsConnected(false);
     setShowMainApp(false);
     setShowDeviceList(true);
+    setConnectedDeviceId(null);
+    setConnectedDeviceName('');
     startScan();
+  };
+
+  const stopScan = () => {
+    BleManager.stopScan();
+    if (scanTimeoutRef.current) {
+      clearTimeout(scanTimeoutRef.current);
+      scanTimeoutRef.current = null;
+    }
+    setIsScanning(false);
+  };
+
+  const enterSimulationMode = () => {
+    BleManager.stopScan();
+    if (scanTimeoutRef.current) {
+      clearTimeout(scanTimeoutRef.current);
+      scanTimeoutRef.current = null;
+    }
+    setIsScanning(false);
+    setConnectedDeviceId('simulated-device');
+    setConnectedDeviceName('PeakCom-模拟器');
+    setIsConnected(true);
+    setShowDeviceList(false);
+    setShowMainApp(true);
   };
 
   const triggerDeviceAlert = (deviceId: string) => {
@@ -232,11 +290,22 @@ export default function App() {
           <View style={styles.deviceListContainer}>
             <View style={styles.deviceListHeader}>
               <Text style={styles.deviceListTitle}>搜索设备</Text>
+              <TouchableOpacity style={styles.simulateButton} onPress={enterSimulationMode}>
+                <Text style={styles.simulateButtonText}>软件模拟</Text>
+              </TouchableOpacity>
             </View>
             
             {isScanning && (
               <View style={styles.scanningIndicator}>
                 <Text style={styles.scanningText}>正在搜索对讲设备...</Text>
+                <TouchableOpacity style={styles.stopScanButtonSmall} onPress={stopScan}>
+                  <Text style={styles.stopScanButtonText}>停止搜索</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {bleError && (
+              <View style={styles.errorBanner}>
+                <Text style={styles.errorText}>{bleError}</Text>
               </View>
             )}
             
@@ -287,8 +356,8 @@ export default function App() {
               )}
             </ScrollView>
             
-            <TouchableOpacity style={styles.rescanButton} onPress={restartScan} disabled={isScanning}>
-              <Text style={styles.rescanButtonText}>{isScanning ? '搜索中...' : '重新搜索'}</Text>
+            <TouchableOpacity style={[styles.rescanButton, isScanning && styles.rescanButtonStop]} onPress={isScanning ? stopScan : restartScan}>
+              <Text style={styles.rescanButtonText}>{isScanning ? '停止搜索' : '重新搜索'}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -569,4 +638,11 @@ const styles = StyleSheet.create({
   sendButton: { backgroundColor: '#2196F3', paddingVertical: 16, borderRadius: 8, alignItems: 'center', marginTop: 8, marginBottom: 32 },
   sendButtonDisabled: { backgroundColor: '#ccc' },
   sendButtonText: { color: '#fff', fontSize: 18, fontWeight: '600' },
+  simulateButton: { backgroundColor: '#FF9800', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 },
+  simulateButtonText: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  stopScanButtonSmall: { backgroundColor: '#f44336', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, marginTop: 8 },
+  stopScanButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  errorBanner: { backgroundColor: '#ffebee', padding: 12, borderRadius: 8, marginBottom: 12 },
+  errorText: { color: '#c62828', fontSize: 14, textAlign: 'center' },
+  rescanButtonStop: { backgroundColor: '#f44336' },
 });

@@ -8,7 +8,6 @@
 - [PrivacyInfo.xcprivacy](file://ios/PeakComApp/PrivacyInfo.xcprivacy)
 - [Podfile](file://ios/Podfile)
 - [package.json](file://package.json)
-- [PeakComApp.xcscheme](file://ios/PeakComApp.xcodeproj/xcshareddata/xcschemes/PeakComApp.xcscheme)
 </cite>
 
 ## 目录
@@ -26,6 +25,8 @@
 ## 简介
 
 本文件详细阐述了iOS平台的实现方案，重点分析了应用委托、React Native桥接配置、应用配置、启动画面以及隐私声明等关键组件。该实现基于React Native 0.84.1版本，采用现代化的架构设计，支持蓝牙设备通信和对讲功能。
+
+**更新** 新增了全面的蓝牙权限声明，包括NSBluetoothAlwaysUsageDescription和NSBluetoothPeripheralUsageDescription配置，为PeakCom对讲设备的蓝牙通信提供了完整的权限支持。
 
 ## 项目结构
 
@@ -48,7 +49,6 @@ IMAGES[Images.xcassets/]
 end
 subgraph "配置文件"
 PODFILE[Podfile]
-SCHEME[PeakComApp.xcscheme]
 PACKAGE[package.json]
 end
 IOS --> PEAKCOMAPP
@@ -58,16 +58,10 @@ PEAKCOMAPP --> LAUNCHSCREEN
 PEAKCOMAPP --> PRIVACY
 PEAKCOMAPP --> IMAGES
 IOS --> PODFILE
-IOS --> SCHEME
 SRC --> PACKAGE
 ```
 
 **图表来源**
-- [AppDelegate.swift:1-49](file://ios/PeakComApp/AppDelegate.swift#L1-L49)
-- [Info.plist:1-65](file://ios/PeakComApp/Info.plist#L1-L65)
-- [LaunchScreen.storyboard:1-48](file://ios/PeakComApp/LaunchScreen.storyboard#L1-L48)
-
-**章节来源**
 - [AppDelegate.swift:1-49](file://ios/PeakComApp/AppDelegate.swift#L1-L49)
 - [Info.plist:1-65](file://ios/PeakComApp/Info.plist#L1-L65)
 - [LaunchScreen.storyboard:1-48](file://ios/PeakComApp/LaunchScreen.storyboard#L1-L48)
@@ -101,6 +95,8 @@ SRC --> PACKAGE
 - 权限声明配置
 - 运行时安全配置
 - 用户界面配置
+
+**更新** 新增了蓝牙权限配置，为PeakCom对讲设备的蓝牙通信提供完整支持。
 
 **章节来源**
 - [Info.plist:29-62](file://ios/PeakComApp/Info.plist#L29-L62)
@@ -253,11 +249,15 @@ InitWindow --> Ready([应用就绪])
 
 #### 权限配置详解
 
+**更新** 新增了全面的蓝牙权限声明，为PeakCom对讲设备的蓝牙通信提供完整支持。
+
 | 权限类型 | 配置键 | 描述 | 使用场景 |
 |---------|--------|------|----------|
 | 位置权限 | NSLocationWhenInUseUsageDescription | 位置使用说明 | 蓝牙设备定位 |
-| 蓝牙权限 | NSBluetoothAlwaysUsageDescription | 蓝牙始终使用说明 | 设备连接 |
-| 蓝牙权限 | NSBluetoothPeripheralUsageDescription | 蓝牙外围设备说明 | 设备发现 |
+| 蓝牙权限 | NSBluetoothAlwaysUsageDescription | 蓝牙始终使用说明 | 设备连接和后台扫描 |
+| 蓝牙权限 | NSBluetoothPeripheralUsageDescription | 蓝牙外围设备说明 | 设备发现和连接 |
+
+**更新** 蓝牙权限配置现在包含详细的使用说明，明确指出应用需要蓝牙权限来搜索和连接PeakCom对讲设备。
 
 #### 网络安全配置
 
@@ -429,9 +429,12 @@ React --> NewAppScreen
 
 ### 蓝牙性能优化
 
+**更新** 新增了蓝牙权限配置，为性能优化提供了更好的基础。
+
 - **连接池管理**: 复用蓝牙连接
 - **批量操作**: 减少频繁的蓝牙调用
 - **错误重试**: 实现智能重试机制
+- **权限预授权**: 通过完善的权限声明提升用户体验
 
 ## 故障排除指南
 
@@ -443,11 +446,22 @@ React --> NewAppScreen
 | 蓝牙连接超时 | 权限未授权 | 验证Info.plist权限声明 |
 | 启动画面卡顿 | 布局计算复杂 | 简化启动画面设计 |
 
+**更新** 新增了蓝牙权限相关的故障排除指导。
+
+### 蓝牙权限相关问题
+
+| 问题症状 | 可能原因 | 解决方案 |
+|----------|----------|----------|
+| 蓝牙权限请求失败 | 权限描述缺失 | 检查NSBluetoothAlwaysUsageDescription配置 |
+| 设备扫描无响应 | 权限被拒绝 | 引导用户在设置中授权蓝牙权限 |
+| 蓝牙连接不稳定 | 权限范围不匹配 | 验证NSBluetoothPeripheralUsageDescription配置 |
+
 ### 调试技巧
 
 1. **日志分析**: 启用详细日志输出
 2. **断点调试**: 在关键节点设置断点
 3. **内存分析**: 使用Instruments检测内存泄漏
+4. **权限调试**: 检查系统设置中的权限状态
 
 **章节来源**
 - [AppDelegate.swift:42-47](file://ios/PeakComApp/AppDelegate.swift#L42-L47)
@@ -460,6 +474,9 @@ React --> NewAppScreen
 - **配置完整**: 全面的权限声明和隐私合规
 - **性能优化**: 针对移动设备的专门优化
 - **开发友好**: 完善的开发工具链支持
+- **蓝牙支持**: 新增的蓝牙权限配置为对讲设备通信提供完整支持
+
+**更新** 最新的蓝牙权限声明增强了应用的功能性和合规性，为PeakCom对讲设备的稳定连接提供了技术保障。
 
 建议在后续开发中重点关注蓝牙通信的稳定性、用户体验的持续优化以及App Store审核要求的严格遵循。
 
@@ -474,8 +491,10 @@ React --> NewAppScreen
 
 ### 发布准备清单
 
-- [ ] 所有权限声明完整
+- [ ] 所有权限声明完整（包括蓝牙权限）
 - [ ] 隐私声明更新
 - [ ] 应用图标和截图准备
-- [ ] App Store描述编写
-- [ ] 测试版本验证
+- [ ] App Store描述更新（包含蓝牙功能说明）
+- [ ] 测试版本验证（包括蓝牙功能测试）
+
+**更新** 新增了蓝牙功能相关的发布准备要求。

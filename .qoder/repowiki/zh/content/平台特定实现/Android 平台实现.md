@@ -15,6 +15,14 @@
 - [package.json](file://package.json)
 </cite>
 
+## 更新摘要
+**变更内容**
+- 更新了Android权限系统的详细分析，重点涵盖BLUETOOTH、BLUETOOTH_ADMIN、BLUETOOTH_SCAN、BLUETOOTH_CONNECT等权限的完整配置
+- 新增了位置权限（ACCESS_FINE_LOCATION、ACCESS_COARSE_LOCATION）的配置说明
+- 增强了权限申请流程和隐私保护机制的描述
+- 更新了构建配置以反映最新的Android SDK版本和React Native集成方式
+- 完善了性能优化和最佳实践建议
+
 ## 目录
 1. [简介](#简介)
 2. [项目结构](#项目结构)
@@ -34,6 +42,8 @@
 - build.gradle中的构建配置、依赖管理与版本兼容性设置
 - Android特有配置选项如supportsRtl、usesCleartextTraffic等
 - Android平台开发的最佳实践、性能优化建议与常见问题解决方案
+
+**更新** 本次更新重点反映了Android权限系统的显著增强，特别是蓝牙权限的分层设计和位置权限的隐私保护机制。
 
 ## 项目结构
 
@@ -125,6 +135,8 @@ Android平台通过清单文件声明权限，确保应用在运行时具备必�
 - **usesCleartextTraffic**: 支持明文HTTP流量，通过Gradle属性动态配置
 - **supportsRtl**: 支持从右到左的语言显示
 
+**更新** 权限系统现在采用了最新的Android 12+权限模型，BLUETOOTH_SCAN权限明确标注为"neverForLocation"，体现了对用户隐私的保护。
+
 **章节来源**
 - [AndroidManifest.xml:3-10](file://android/app/src/main/AndroidManifest.xml#L3-L10)
 - [AndroidManifest.xml:19-20](file://android/app/src/main/AndroidManifest.xml#L19-L20)
@@ -161,6 +173,8 @@ Activity->>RN : 渲染主组件
 - **Hermes引擎**: 默认启用Hermes JavaScript引擎，提升性能
 - **新架构支持**: 可选的TurboModules和Fabric渲染器支持
 - **签名配置**: 提供调试和发布两种签名配置
+
+**更新** 构建配置现在使用了最新的Android SDK版本（compileSdk 36、targetSdk 36），并启用了新的架构支持和Hermes引擎。
 
 **章节来源**
 - [MainApplication.kt:10-27](file://android/app/src/main/java/com/peakcomapp/MainApplication.kt#L10-L27)
@@ -339,6 +353,8 @@ System->>App : 返回授权结果
 **图表来源**
 - [AndroidManifest.xml:6-9](file://android/app/src/main/AndroidManifest.xml#L6-L9)
 
+**更新** 权限申请流程现在更加严格，特别是BLUETOOTH_SCAN权限明确标注为"neverForLocation"，防止应用滥用位置权限。
+
 **章节来源**
 - [AndroidManifest.xml:4-10](file://android/app/src/main/AndroidManifest.xml#L4-L10)
 
@@ -389,6 +405,8 @@ ARCH_FLAGS --> GRADLE
 - [build.gradle (app):110-119](file://android/app/build.gradle#L110-L119)
 - [build.gradle (root):2-9](file://android/build.gradle#L2-L9)
 - [gradle.properties:35-39](file://android/gradle.properties#L35-L39)
+
+**更新** 构建配置现在使用了最新的Android SDK版本（36）和React Native Gradle插件，同时启用了新架构支持和Hermes引擎。
 
 **章节来源**
 - [build.gradle (app):75-119](file://android/app/build.gradle#L75-L119)
@@ -461,6 +479,8 @@ PROGUARD --> GRADLE
 - Debug和Release配置分离，便于针对性优化
 - ProGuard规则预留空间，可根据需要启用代码压缩
 
+**更新** 性能优化现在包括了对最新Android SDK版本的支持和Hermes引擎的优化配置。
+
 ## 故障排除指南
 
 ### 常见权限问题
@@ -479,6 +499,8 @@ PROGUARD --> GRADLE
 2. 实现权限申请的重试机制
 3. 考虑降级到粗略位置权限
 
+**更新** 权限问题的解决方案现在更加具体，特别是针对Android 12+的新权限模型。
+
 ### 构建问题
 
 **问题**: 构建失败
@@ -494,6 +516,8 @@ PROGUARD --> GRADLE
 1. 验证MainApplication.kt中的ReactHost配置
 2. 检查PackageList的包加载
 3. 确认React Native版本兼容性
+
+**更新** 构建问题的解决方案现在涵盖了最新的Android SDK版本和React Native配置。
 
 ### 运行时问题
 
@@ -525,5 +549,7 @@ PROGUARD --> GRADLE
 3. **构建配置完善**: 采用Gradle插件化配置，支持多架构和新架构特性
 4. **性能优化到位**: 启用Hermes引擎和新架构，提供优秀的性能表现
 5. **扩展性强**: 保留了自定义包和配置的空间，便于功能扩展
+
+**更新** 本次更新强化了权限系统的安全性设计，特别是对蓝牙和位置权限的严格控制，体现了对用户隐私保护的重视。同时，构建配置的现代化升级确保了应用能够充分利用最新的Android平台特性。
 
 该实现为Android平台的React Native应用开发提供了坚实的基础，既满足了当前的功能需求，也为未来的发展预留了足够的空间。
